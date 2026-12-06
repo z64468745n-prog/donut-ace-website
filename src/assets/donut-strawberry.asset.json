@@ -1,1 +1,11 @@
-{"text":"{\n  \"version\": 1,\n  \"asset_id\": \"1920e398-fdbe-43f5-9513-b8db7b33fb57\",\n  \"project_id\": \"9e20fa70-aa1a-4a21-a234-76b0dc81e4a9\",\n  \"url\": \"/__l5e/assets-v1/1920e398-fdbe-43f5-9513-b8db7b33fb57/donut-strawberry.webp\",\n  \"r2_key\": \"a/v1/9e20fa70-aa1a-4a21-a234-76b0dc81e4a9/1920e398-fdbe-43f5-9513-b8db7b33fb57/donut-strawberry.webp\",\n  \"original_filename\": \"donut-strawberry.webp\",\n  \"size\": 26724,\n  \"content_type\": \"image/webp\",\n  \"created_at\": \"2026-12-06T05:30:53Z\"\n}"}
+{
+  "version": 1,
+  "asset_id": "1920e398-fdbe-43f5-9513-b8db7b33fb57",
+  "project_id": "9e20fa70-aa1a-4a21-a234-76b0dc81e4a9",
+  "url": "/__l5e/assets-v1/1920e398-fdbe-43f5-9513-b8db7b33fb57/donut-strawberry.webp",
+  "r2_key": "a/v1/9e20fa70-aa1a-4a21-a234-76b0dc81e4a9/1920e398-fdbe-43f5-9513-b8db7b33fb57/donut-strawberry.webp",
+  "original_filename": "donut-strawberry.webp",
+  "size": 26724,
+  "content_type": "image/webp",
+  "created_at": "2026-12-06T05:30:53Z"
+}

@@ -1,1 +1,384 @@
-{"text":"import { Link, useRouterState } from \"@tanstack/react-router\";\nimport { useEffect, useState } from \"react\";\nimport {\n  ArrowRight,\n  Sparkles,\n  Menu as MenuIcon,\n  X,\n  Instagram,\n  ShoppingBag,\n  Phone,\n  Mail,\n  MapPin,\n  Clock,\n} from \"lucide-react\";\nimport { Button } from \"@/components/ui/button\";\nimport { products, photos } from \"@/lib/bakery\";\nimport { business } from \"@/lib/business\";\nexport function Brand() {\n  // Original logo files have not been supplied. Plain text is not a replacement logo.\n  return (\n    <span className=\"brand\">\n      Donut Ace<span className=\"text-rose\">.</span>\n    </span>\n  );\n}\nexport function Header() {\n  const [open, setOpen] = useState(false);\n  const pathname = useRouterState({ select: (s) => s.location.pathname });\n  const links = [\n    [\"/\", \"Home\"],\n    [\"/menu\", \"Menu\"],\n    [\"/gallery\", \"Gallery\"],\n    [\"/about\", \"About\"],\n    [\"/contact\", \"Contact\"],\n  ] as const;\n  useEffect(() => {\n    if (!open) return;\n    const onKey = (e: KeyboardEvent) => e.key === \"Escape\" && setOpen(false);\n    window.addEventListener(\"keydown\", onKey);\n    return () => window.removeEventListener(\"keydown\", onKey);\n  }, [open]);\n  return (\n    <header className=\"site-header\">\n      <div className=\"container-bakery flex h-full items-center justify-between gap-3\">\n        <Link to=\"/\" aria-label=\"Donut Ace home\" onClick={() => setOpen(false)}>\n          <Brand />\n        </Link>\n        <nav className=\"hidden items-center gap-6 md:flex\" aria-label=\"Main navigation\">\n          {links.map(([to, label]) => (\n            <Link\n              key={to}\n              to={to}\n              aria-current={pathname === to ? \"page\" : undefined}\n              className={`nav-item ${pathname === to ? \"active\" : \"\"}`}\n            >\n              {label}\n            </Link>\n          ))}\n        </nav>\n        <div className=\"flex items-center gap-2\">\n          <Button asChild variant=\"bakery\" className=\"hidden text-xs sm:inline-flex\">\n            <Link to=\"/contact\" hash=\"order\">\n              <ShoppingBag />\n              Request an order\n            </Link>\n          </Button>\n          <Button\n            variant=\"ghost\"\n            size=\"icon\"\n            className=\"md:hidden\"\n            aria-label={open ? \"Close navigation\" : \"Open navigation\"}\n            aria-expanded={open}\n            aria-controls=\"mobile-nav\"\n            onClick={() => setOpen(!open)}\n          >\n            {open ? <X /> : <MenuIcon />}\n          </Button>\n        </div>\n      </div>\n      {open && (\n        <nav id=\"mobile-nav\" className=\"mobile-nav\" aria-label=\"Mobile navigation\">\n          {links.map(([to, label]) => (\n            <Link\n              key={to}\n              to={to}\n              onClick={() => setOpen(false)}\n              aria-current={pathname === to ? \"page\" : undefined}\n              className={`nav-item ${pathname === to ? \"active\" : \"\"}`}\n            >\n              {label}\n            </Link>\n          ))}\n          <Button asChild variant=\"bakery\">\n            <Link to=\"/contact\" hash=\"order\" onClick={() => setOpen(false)}>\n              <ShoppingBag />\n              Request an order\n            </Link>\n          </Button>\n        </nav>\n      )}\n    </header>\n  );\n}\nexport function ContactActions({ directions = false }: { directions?: boolean }) {\n  return (\n    <div className=\"contact-actions\">\n      <Button asChild variant=\"bakeryOutline\">\n        <a href={business.phoneUrl} target=\"_top\">\n          <Phone />\n          Call\n        </a>\n      </Button>\n      <Button asChild variant=\"bakeryOutline\">\n        <a href={business.emailUrl} target=\"_top\">\n          <Mail />\n          Email\n        </a>\n      </Button>\n      {directions && (\n        <>\n          <Button asChild variant=\"bakeryOutline\">\n            <a href={business.instagramUrl} target=\"_blank\" rel=\"noopener noreferrer\">\n              <Instagram />\n              Instagram\n            </a>\n          </Button>\n          <Button asChild variant=\"bakeryOutline\">\n            <a href={business.directionsUrl} target=\"_blank\" rel=\"noopener noreferrer\">\n              <MapPin />\n              Get Directions\n            </a>\n          </Button>\n        </>\n      )}\n    </div>\n  );\n}\nexport function MobileActions() {\n  return (\n    <nav className=\"mobile-actions\" aria-label=\"Quick contact actions\">\n      <a href={business.phoneUrl} target=\"_top\">\n        <Phone />\n        <span>Call</span>\n      </a>\n      <a href={business.instagramUrl} target=\"_blank\" rel=\"noopener noreferrer\">\n        <Instagram />\n        <span>Instagram</span>\n      </a>\n      <a href={business.emailUrl} target=\"_top\">\n        <Mail />\n        <span>Email</span>\n      </a>\n      <Link to=\"/contact\" hash=\"order\" aria-label=\"Request an order\">\n        <ShoppingBag />\n        <span>Order request</span>\n      </Link>\n    </nav>\n  );\n}\nexport function Footer() {\n  return (\n    <footer className=\"footer\">\n      <div className=\"container-bakery\">\n        <div className=\"footer-main\">\n          <div>\n            <Link to=\"/\">\n              <Brand />\n            </Link>\n            <p>{business.address}</p>\n            <p>\n              {business.hours}\n              <br />\n              {business.holidayNotice}\n            </p>\n          </div>\n          <nav className=\"footer-nav\" aria-label=\"Footer navigation\">\n            <Link to=\"/menu\">Menu</Link>\n            <Link to=\"/gallery\">Gallery</Link>\n            <Link to=\"/about\">About</Link>\n            <Link to=\"/contact\">Contact</Link>\n          </nav>\n          <a\n            href={business.instagramUrl}\n            target=\"_blank\"\n            rel=\"noopener noreferrer\"\n            aria-label=\"Visit Donut Ace Instagram\"\n            className=\"footer-social\"\n          >\n            <Instagram className=\"size-5\" />\n          </a>\n        </div>\n        <div className=\"footer-bottom\">\n          <span>© {new Date().getFullYear()} Donut Ace.</span>\n          <span>Website prototype · Concept imagery, not actual shop or product photos.</span>\n        </div>\n      </div>\n    </footer>\n  );\n}\nexport function ProductCard({ product }: { product: (typeof products)[number] }) {\n  return (\n    <article className=\"product-card\">\n      <div className=\"product-image\">\n        {product.image ? (\n          <>\n            <img\n              src={product.image}\n              alt={`Concept image — ${product.name}, not an actual Donut Ace product photo`}\n              loading=\"lazy\"\n              width=\"512\"\n              height=\"512\"\n            />\n            <span className=\"product-badge\">Concept image</span>\n          </>\n        ) : (\n          <div className=\"missing-image\">Original product image not supplied</div>\n        )}\n      </div>\n      <div className=\"product-body\">\n        <h3>{product.name}</h3>\n        <p>Publicly mentioned flavour. Ask Donut Ace about current availability.</p>\n        <div className=\"product-bottom\">\n          <span className=\"product-price\">{product.price ?? \"Ask for price\"}</span>\n          <Button variant=\"bakeryOutline\" asChild className=\"text-xs\">\n            <Link to=\"/contact\" search={{ donut: product.name }} hash=\"order\">\n              <ShoppingBag />\n              Request an order\n            </Link>\n          </Button>\n        </div>\n      </div>\n    </article>\n  );\n}\nexport function PageIntro({\n  eyebrow,\n  title,\n  description,\n}: {\n  eyebrow: string;\n  title: string;\n  description: string;\n}) {\n  return (\n    <section className=\"page-intro fade-in\">\n      <div className=\"eyebrow\">\n        <Sparkles className=\"size-3\" />\n        {eyebrow}\n      </div>\n      <h1>{title}</h1>\n      <p>{description}</p>\n    </section>\n  );\n}\nexport function Story({ full = false }: { full?: boolean }) {\n  return (\n    <section className=\"section story\">\n      <div className=\"container-bakery story-grid\">\n        <figure>\n          <img\n            className=\"story-image\"\n            src={photos.box}\n            alt=\"Concept image of a pink pastry box, not actual Donut Ace products\"\n            loading=\"lazy\"\n            width=\"650\"\n            height=\"650\"\n          />\n          <figcaption className=\"image-notice\">Concept image</figcaption>\n        </figure>\n        <div className=\"story-copy\">\n          <div className=\"eyebrow\">Donut Ace · Antigua & Barbuda</div>\n          <h2>\n            Find us on\n            <br />\n            Redcliffe Street.\n          </h2>\n          <p>\n            Donut Ace is on Redcliffe St (Lower Redcliffe Street), St. John’s, Antigua & Barbuda.\n            The owner is Akeem Edwards.\n          </p>\n          <p>\n            Publicly listed hours: {business.hours}. {business.holidayNotice}\n          </p>\n          {full ? (\n            <ContactActions />\n          ) : (\n            <Button asChild variant=\"bakeryOutline\" className=\"mt-5\">\n              <Link to=\"/about\">\n                About Donut Ace <ArrowRight />\n              </Link>\n            </Button>\n          )}\n        </div>\n      </div>\n    </section>\n  );\n}\nexport function SweetCTA() {\n  return (\n    <section className=\"cta-band\">\n      <div className=\"eyebrow justify-center\">Get in touch</div>\n      <h2>Donut worry, be happy.</h2>\n      <p>Ask about today’s flavours, a box order or your next event.</p>\n      <Button asChild variant=\"bakery\">\n        <Link to=\"/contact\" hash=\"order\">\n          <ShoppingBag />\n          Request an order\n        </Link>\n      </Button>\n    </section>\n  );\n}\nexport function Promises() {\n  return (\n    <section className=\"promise-band\">\n      <div className=\"container-bakery business-strip\">\n        <div className=\"promise-item\">\n          <MapPin />\n          <div>\n            <strong>Redcliffe Street</strong>\n            <span>St. John’s, Antigua & Barbuda</span>\n          </div>\n        </div>\n        <div className=\"promise-item\">\n          <Clock />\n          <div>\n            <strong>Mon–Sat · 8:30am–4:30pm</strong>\n            <span>Sunday closed · Call ahead on holidays</span>\n          </div>\n        </div>\n        <ContactActions />\n      </div>\n    </section>\n  );\n}\nexport function CateringPreview() {\n  return (\n    <section className=\"section\">\n      <div className=\"container-bakery\">\n        <div className=\"eyebrow\">Your next gathering</div>\n        <h2 className=\"section-title\">Catering & Events</h2>\n        <p className=\"section-subtitle mb-6\">\n          Planning an event? Ask Donut Ace about quantities, flavours, pricing and arrangements.\n          Nothing is booked until confirmed directly.\n        </p>\n        <Button asChild variant=\"bakeryOutline\">\n          <Link to=\"/contact\" hash=\"catering\">\n            Catering & Events inquiry <ArrowRight />\n          </Link>\n        </Button>\n      </div>\n    </section>\n  );\n}\nexport function ScrollReveal() {\n  const pathname = useRouterState({ select: (s) => s.location.pathname });\n  useEffect(() => {\n    if (\n      !(\"IntersectionObserver\" in window) ||\n      window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches\n    )\n      return;\n    const observer = new IntersectionObserver(\n      (entries) => {\n        for (const entry of entries)\n          if (entry.isIntersecting) {\n            entry.target.classList.add(\"is-visible\");\n            observer.unobserve(entry.target);\n          }\n      },\n      { threshold: 0.08 },\n    );\n    const sections = document.querySelectorAll(\"main .section\");\n    sections.forEach((section) => {\n      section.classList.add(\"scroll-reveal\");\n      observer.observe(section);\n    });\n    return () => {\n      observer.disconnect();\n      sections.forEach((section) => section.classList.remove(\"scroll-reveal\"));\n    };\n  }, [pathname]);\n  return null;\n}"}
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Sparkles,
+  Menu as MenuIcon,
+  X,
+  Instagram,
+  ShoppingBag,
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { products, photos } from "@/lib/bakery";
+import { business } from "@/lib/business";
+export function Brand() {
+  // Original logo files have not been supplied. Plain text is not a replacement logo.
+  return (
+    <span className="brand">
+      Donut Ace<span className="text-rose">.</span>
+    </span>
+  );
+}
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const links = [
+    ["/", "Home"],
+    ["/menu", "Menu"],
+    ["/gallery", "Gallery"],
+    ["/about", "About"],
+    ["/contact", "Contact"],
+  ] as const;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  return (
+    <header className="site-header">
+      <div className="container-bakery flex h-full items-center justify-between gap-3">
+        <Link to="/" aria-label="Donut Ace home" onClick={() => setOpen(false)}>
+          <Brand />
+        </Link>
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+          {links.map(([to, label]) => (
+            <Link
+              key={to}
+              to={to}
+              aria-current={pathname === to ? "page" : undefined}
+              className={`nav-item ${pathname === to ? "active" : ""}`}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="bakery" className="hidden text-xs sm:inline-flex">
+            <Link to="/contact" hash="order">
+              <ShoppingBag />
+              Request an order
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <MenuIcon />}
+          </Button>
+        </div>
+      </div>
+      {open && (
+        <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation">
+          {links.map(([to, label]) => (
+            <Link
+              key={to}
+              to={to}
+              onClick={() => setOpen(false)}
+              aria-current={pathname === to ? "page" : undefined}
+              className={`nav-item ${pathname === to ? "active" : ""}`}
+            >
+              {label}
+            </Link>
+          ))}
+          <Button asChild variant="bakery">
+            <Link to="/contact" hash="order" onClick={() => setOpen(false)}>
+              <ShoppingBag />
+              Request an order
+            </Link>
+          </Button>
+        </nav>
+      )}
+    </header>
+  );
+}
+export function ContactActions({ directions = false }: { directions?: boolean }) {
+  return (
+    <div className="contact-actions">
+      <Button asChild variant="bakeryOutline">
+        <a href={business.phoneUrl} target="_top">
+          <Phone />
+          Call
+        </a>
+      </Button>
+      <Button asChild variant="bakeryOutline">
+        <a href={business.emailUrl} target="_top">
+          <Mail />
+          Email
+        </a>
+      </Button>
+      {directions && (
+        <>
+          <Button asChild variant="bakeryOutline">
+            <a href={business.instagramUrl} target="_blank" rel="noopener noreferrer">
+              <Instagram />
+              Instagram
+            </a>
+          </Button>
+          <Button asChild variant="bakeryOutline">
+            <a href={business.directionsUrl} target="_blank" rel="noopener noreferrer">
+              <MapPin />
+              Get Directions
+            </a>
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+export function MobileActions() {
+  return (
+    <nav className="mobile-actions" aria-label="Quick contact actions">
+      <a href={business.phoneUrl} target="_top">
+        <Phone />
+        <span>Call</span>
+      </a>
+      <a href={business.instagramUrl} target="_blank" rel="noopener noreferrer">
+        <Instagram />
+        <span>Instagram</span>
+      </a>
+      <a href={business.emailUrl} target="_top">
+        <Mail />
+        <span>Email</span>
+      </a>
+      <Link to="/contact" hash="order" aria-label="Request an order">
+        <ShoppingBag />
+        <span>Order request</span>
+      </Link>
+    </nav>
+  );
+}
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container-bakery">
+        <div className="footer-main">
+          <div>
+            <Link to="/">
+              <Brand />
+            </Link>
+            <p>{business.address}</p>
+            <p>
+              {business.hours}
+              <br />
+              {business.holidayNotice}
+            </p>
+          </div>
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <Link to="/menu">Menu</Link>
+            <Link to="/gallery">Gallery</Link>
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
+          </nav>
+          <a
+            href={business.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit Donut Ace Instagram"
+            className="footer-social"
+          >
+            <Instagram className="size-5" />
+          </a>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Donut Ace.</span>
+          <span>Website prototype · Concept imagery, not actual shop or product photos.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+export function ProductCard({ product }: { product: (typeof products)[number] }) {
+  return (
+    <article className="product-card">
+      <div className="product-image">
+        {product.image ? (
+          <>
+            <img
+              src={product.image}
+              alt={`Concept image — ${product.name}, not an actual Donut Ace product photo`}
+              loading="lazy"
+              width="512"
+              height="512"
+            />
+            <span className="product-badge">Concept image</span>
+          </>
+        ) : (
+          <div className="missing-image">Original product image not supplied</div>
+        )}
+      </div>
+      <div className="product-body">
+        <h3>{product.name}</h3>
+        <p>Publicly mentioned flavour. Ask Donut Ace about current availability.</p>
+        <div className="product-bottom">
+          <span className="product-price">{product.price ?? "Ask for price"}</span>
+          <Button variant="bakeryOutline" asChild className="text-xs">
+            <Link to="/contact" search={{ donut: product.name }} hash="order">
+              <ShoppingBag />
+              Request an order
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+export function PageIntro({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <section className="page-intro fade-in">
+      <div className="eyebrow">
+        <Sparkles className="size-3" />
+        {eyebrow}
+      </div>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </section>
+  );
+}
+export function Story({ full = false }: { full?: boolean }) {
+  return (
+    <section className="section story">
+      <div className="container-bakery story-grid">
+        <figure>
+          <img
+            className="story-image"
+            src={photos.box}
+            alt="Concept image of a pink pastry box, not actual Donut Ace products"
+            loading="lazy"
+            width="650"
+            height="650"
+          />
+          <figcaption className="image-notice">Concept image</figcaption>
+        </figure>
+        <div className="story-copy">
+          <div className="eyebrow">Donut Ace · Antigua & Barbuda</div>
+          <h2>
+            Find us on
+            <br />
+            Redcliffe Street.
+          </h2>
+          <p>
+            Donut Ace is on Redcliffe St (Lower Redcliffe Street), St. John’s, Antigua & Barbuda.
+            The owner is Akeem Edwards.
+          </p>
+          <p>
+            Publicly listed hours: {business.hours}. {business.holidayNotice}
+          </p>
+          {full ? (
+            <ContactActions />
+          ) : (
+            <Button asChild variant="bakeryOutline" className="mt-5">
+              <Link to="/about">
+                About Donut Ace <ArrowRight />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+export function SweetCTA() {
+  return (
+    <section className="cta-band">
+      <div className="eyebrow justify-center">Get in touch</div>
+      <h2>Donut worry, be happy.</h2>
+      <p>Ask about today’s flavours, a box order or your next event.</p>
+      <Button asChild variant="bakery">
+        <Link to="/contact" hash="order">
+          <ShoppingBag />
+          Request an order
+        </Link>
+      </Button>
+    </section>
+  );
+}
+export function Promises() {
+  return (
+    <section className="promise-band">
+      <div className="container-bakery business-strip">
+        <div className="promise-item">
+          <MapPin />
+          <div>
+            <strong>Redcliffe Street</strong>
+            <span>St. John’s, Antigua & Barbuda</span>
+          </div>
+        </div>
+        <div className="promise-item">
+          <Clock />
+          <div>
+            <strong>Mon–Sat · 8:30am–4:30pm</strong>
+            <span>Sunday closed · Call ahead on holidays</span>
+          </div>
+        </div>
+        <ContactActions />
+      </div>
+    </section>
+  );
+}
+export function CateringPreview() {
+  return (
+    <section className="section">
+      <div className="container-bakery">
+        <div className="eyebrow">Your next gathering</div>
+        <h2 className="section-title">Catering & Events</h2>
+        <p className="section-subtitle mb-6">
+          Planning an event? Ask Donut Ace about quantities, flavours, pricing and arrangements.
+          Nothing is booked until confirmed directly.
+        </p>
+        <Button asChild variant="bakeryOutline">
+          <Link to="/contact" hash="catering">
+            Catering & Events inquiry <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
+}
+export function ScrollReveal() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+      },
+      { threshold: 0.08 },
+    );
+    const sections = document.querySelectorAll("main .section");
+    sections.forEach((section) => {
+      section.classList.add("scroll-reveal");
+      observer.observe(section);
+    });
+    return () => {
+      observer.disconnect();
+      sections.forEach((section) => section.classList.remove("scroll-reveal"));
+    };
+  }, [pathname]);
+  return null;
+}

@@ -1,1 +1,361 @@
-{"text":"import { useEffect, useRef, useState, type FormEvent, type ReactNode } from \"react\";\nimport {\n  AlertCircle,\n  CheckCircle2,\n  Loader2,\n  Mail,\n  Phone,\n  Minus,\n  Plus,\n  ShoppingBag,\n} from \"lucide-react\";\nimport { Button } from \"@/components/ui/button\";\nimport { business } from \"@/lib/business\";\nimport { inquirySchema, cateringSchema, donutChoices } from \"@/lib/inquiry-schema\";\nimport { orderSummary, cateringSummary, preparedEmail } from \"@/lib/request-preparation\";\n\nfunction useDraft(key: string, selection?: string) {\n  const ref = useRef<HTMLFormElement>(null);\n  const [draftStatus, setDraftStatus] = useState(\"\");\n  useEffect(() => {\n    const form = ref.current;\n    if (!form) return;\n    try {\n      const saved: unknown = JSON.parse(localStorage.getItem(key) || \"null\");\n      if (saved && typeof saved === \"object\") {\n        for (const [name, value] of Object.entries(saved)) {\n          const field = form.elements.namedItem(name);\n          if (\n            (field instanceof HTMLInputElement ||\n              field instanceof HTMLSelectElement ||\n              field instanceof HTMLTextAreaElement) &&\n            typeof value === \"string\"\n          )\n            field.value = value;\n        }\n        setDraftStatus(\"Draft restored on this device.\");\n      }\n    } catch {\n      setDraftStatus(\"Draft saving is unavailable on this device.\");\n    }\n    const field = form.elements.namedItem(\"donut\");\n    if (\n      selection &&\n      field instanceof HTMLSelectElement &&\n      donutChoices.some((v) => v === selection)\n    )\n      field.value = selection;\n  }, [key, selection]);\n  function save() {\n    if (!ref.current) return;\n    try {\n      localStorage.setItem(key, JSON.stringify(Object.fromEntries(new FormData(ref.current))));\n      setDraftStatus(\"Draft saved on this device only.\");\n    } catch {\n      setDraftStatus(\"Draft saving is unavailable on this device.\");\n    }\n  }\n  function clear() {\n    try {\n      localStorage.removeItem(key);\n    } catch {\n      /* Storage can be disabled in Safari. */\n    }\n    ref.current?.reset();\n    setDraftStatus(\"Draft cleared.\");\n  }\n  return { ref, save, clear, draftStatus };\n}\nfunction Field({\n  name,\n  label,\n  errors,\n  children,\n  full = false,\n}: {\n  name: string;\n  label: string;\n  errors: Record<string, string>;\n  children: ReactNode;\n  full?: boolean;\n}) {\n  return (\n    <div className={`field ${full ? \"form-full\" : \"\"}`}>\n      <label htmlFor={name}>{label}</label>\n      {children}\n      {errors[name] && (\n        <span className=\"field-error\" id={`${name}-error`}>\n          {errors[name]}\n        </span>\n      )}\n    </div>\n  );\n}\nfunction Prepared({ summary, event, edit }: { summary: string; event: boolean; edit: () => void }) {\n  const ref = useRef<HTMLDivElement>(null);\n  useEffect(() => ref.current?.focus(), []);\n  return (\n    <div className=\"success-panel\" role=\"status\" ref={ref} tabIndex={-1}>\n      <CheckCircle2 className=\"mb-3 size-6 text-primary\" aria-hidden=\"true\" />\n      <h3>{event ? \"Inquiry prepared\" : \"Order request prepared\"}</h3>\n      <p className=\"mt-3 font-semibold\">\n        {event\n          ? \"Nothing has been sent or booked.\"\n          : \"This request has NOT been sent, accepted, paid for or confirmed.\"}\n      </p>\n      <p>\n        Contact Donut Ace directly. Availability, pricing and arrangements require direct\n        confirmation.\n      </p>\n      <pre className=\"request-summary\">{summary}</pre>\n      <div className=\"contact-actions\">\n        <Button asChild variant=\"bakery\">\n          <a\n            href={preparedEmail(event ? \"Catering & Events inquiry\" : \"Order request\", summary)}\n            target=\"_top\"\n          >\n            <Mail />\n            Email {event ? \"inquiry\" : \"request\"}\n          </a>\n        </Button>\n        <Button asChild variant=\"bakeryOutline\">\n          <a href={business.phoneUrl} target=\"_top\">\n            <Phone />\n            Call\n          </a>\n        </Button>\n        <Button variant=\"ghost\" onClick={edit}>\n          Edit {event ? \"inquiry\" : \"request\"}\n        </Button>\n      </div>\n    </div>\n  );\n}\nexport function RequestForm({ event = false, selection }: { event?: boolean; selection?: string }) {\n  const draft = useDraft(event ? \"donut-ace-event-draft\" : \"donut-ace-order-draft\", selection);\n  const [errors, setErrors] = useState<Record<string, string>>({});\n  const [summary, setSummary] = useState(\"\");\n  const [preparing, setPreparing] = useState(false);\n  const prefix = event ? \"event_\" : \"\";\n  // DOM IDs are unique between the two forms; names remain schema keys.\n  const input = (name: string) => ({\n    id: prefix + name,\n    name,\n    \"aria-invalid\": !!errors[name],\n    \"aria-describedby\": errors[name] ? `${prefix}${name}-error` : undefined,\n  });\n  const field = (name: string, label: string, child: ReactNode, full = false) => (\n    <Field\n      name={prefix + name}\n      label={label}\n      errors={Object.fromEntries(\n        Object.entries(errors).map(([key, value]) => [prefix + key, value]),\n      )}\n      full={full}\n    >\n      {child}\n    </Field>\n  );\n  function prepare(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault();\n    setPreparing(true);\n    const raw = Object.fromEntries(new FormData(e.currentTarget));\n    const result = event ? cateringSchema.safeParse(raw) : inquirySchema.safeParse(raw);\n    if (!result.success) {\n      const next: Record<string, string> = {};\n      for (const issue of result.error.issues) next[String(issue.path[0])] = issue.message;\n      setErrors(next);\n      setPreparing(false);\n      const first = Object.keys(next)[0];\n      if (first) {\n        const control = e.currentTarget.elements.namedItem(first);\n        if (control instanceof HTMLElement) control.focus();\n      }\n      return;\n    }\n    setErrors({});\n    draft.save();\n    if (event) setSummary(cateringSummary(cateringSchema.parse(raw)));\n    else setSummary(orderSummary(inquirySchema.parse(raw)));\n    setPreparing(false);\n  }\n  function step(delta: number) {\n    const control = draft.ref.current?.elements.namedItem(\"quantity\");\n    if (!(control instanceof HTMLInputElement)) return;\n    const current = Number(control.value);\n    control.value = String(\n      Math.max(1, Math.min(999, (Number.isFinite(current) ? current : 1) + delta)),\n    );\n    draft.save();\n  }\n  return (\n    <div className=\"order-form\" id={event ? \"catering\" : \"order\"}>\n      <h2>{event ? \"Catering & Events\" : \"Request an order\"}</h2>\n      <p className=\"section-subtitle\">\n        {event\n          ? \"Tell Donut Ace about your event. Dates, quantities and arrangements must be confirmed directly.\"\n          : \"Ask about flavours, specials or a box order. Prices and availability must be confirmed directly.\"}\n      </p>\n      {summary && <Prepared summary={summary} event={event} edit={() => setSummary(\"\")} />}\n      <form ref={draft.ref} onSubmit={prepare} onChange={draft.save} noValidate hidden={!!summary}>\n        {Object.keys(errors).length > 0 && (\n          <div className=\"form-error-summary\" role=\"alert\">\n            <AlertCircle aria-hidden=\"true\" />\n            <span>\n              Please fix{\" \"}\n              {Object.keys(errors).length === 1\n                ? \"1 field\"\n                : `${Object.keys(errors).length} fields`}{\" \"}\n              below before preparing your {event ? \"inquiry\" : \"request\"}.\n            </span>\n          </div>\n        )}\n        <div className=\"form-grid\">\n          {field(\n            \"customer_name\",\n            \"Your name *\",\n            <input {...input(\"customer_name\")} autoComplete=\"name\" maxLength={100} required />,\n          )}\n          {field(\n            \"phone\",\n            event ? \"Phone (or email below)\" : \"Phone number *\",\n            <input\n              {...input(\"phone\")}\n              type=\"tel\"\n              autoComplete=\"tel\"\n              maxLength={30}\n              required={!event}\n            />,\n          )}\n          {event ? (\n            <>\n              {field(\n                \"email\",\n                \"Email (or phone above)\",\n                <input {...input(\"email\")} type=\"email\" autoComplete=\"email\" maxLength={254} />,\n              )}\n              {field(\n                \"event_date\",\n                \"Event date *\",\n                <input {...input(\"event_date\")} type=\"date\" required />,\n              )}\n              {field(\n                \"event_type\",\n                \"Event type *\",\n                <input {...input(\"event_type\")} maxLength={100} required />,\n              )}\n              {field(\n                \"estimate\",\n                \"Estimated guests / quantity *\",\n                <input {...input(\"estimate\")} maxLength={100} required />,\n              )}\n            </>\n          ) : (\n            <>\n              {field(\n                \"donut\",\n                \"Item selection *\",\n                <select\n                  {...input(\"donut\")}\n                  defaultValue={\n                    selection && donutChoices.some((v) => v === selection) ? selection : \"\"\n                  }\n                  required\n                >\n                  <option value=\"\" disabled>\n                    Choose an item\n                  </option>\n                  {donutChoices.map((choice) => (\n                    <option key={choice}>{choice}</option>\n                  ))}\n                </select>,\n              )}\n              {field(\n                \"quantity\",\n                \"Quantity requested *\",\n                <div className=\"quantity-control\">\n                  <Button\n                    type=\"button\"\n                    variant=\"bakeryOutline\"\n                    size=\"icon\"\n                    aria-label=\"Decrease quantity\"\n                    title=\"Decrease quantity\"\n                    onClick={() => step(-1)}\n                  >\n                    <Minus />\n                  </Button>\n                  <input\n                    {...input(\"quantity\")}\n                    type=\"number\"\n                    min={1}\n                    max={999}\n                    step={1}\n                    defaultValue={6}\n                    required\n                  />\n                  <Button\n                    type=\"button\"\n                    variant=\"bakeryOutline\"\n                    size=\"icon\"\n                    aria-label=\"Increase quantity\"\n                    title=\"Increase quantity\"\n                    onClick={() => step(1)}\n                  >\n                    <Plus />\n                  </Button>\n                </div>,\n              )}\n              <input type=\"hidden\" name=\"website\" value=\"\" />\n            </>\n          )}\n          {field(\n            \"instructions\",\n            event ? \"Notes (optional)\" : \"Special instructions (optional)\",\n            <textarea\n              {...input(\"instructions\")}\n              rows={4}\n              maxLength={1000}\n              placeholder=\"Preferred date, allergies, or anything else to discuss…\"\n            />,\n            true,\n          )}\n          <div className=\"form-full\">\n            <p className=\"section-subtitle\" aria-live=\"polite\">\n              {draft.draftStatus}\n            </p>\n            <p className=\"mb-5 text-xs leading-6 text-muted-foreground\">\n              Nothing is sent by this website. Your draft stays on this device. Confirm ingredients\n              and allergy suitability with Donut Ace before ordering.\n            </p>\n            <div className=\"contact-actions\">\n              <Button\n                variant=\"bakery\"\n                size=\"lg\"\n                type=\"submit\"\n                disabled={preparing}\n                aria-busy={preparing}\n              >\n                {preparing ? (\n                  <Loader2 className=\"animate-spin\" aria-hidden=\"true\" />\n                ) : (\n                  <ShoppingBag />\n                )}\n                {preparing ? \"Preparing…\" : event ? \"Prepare inquiry\" : \"Prepare order request\"}\n              </Button>\n              <Button\n                variant=\"ghost\"\n                type=\"button\"\n                onClick={() => {\n                  draft.clear();\n                  setErrors({});\n                }}\n              >\n                Clear draft\n              </Button>\n            </div>\n          </div>\n        </div>\n      </form>\n    </div>\n  );\n}"}
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  Phone,
+  Minus,
+  Plus,
+  ShoppingBag,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { business } from "@/lib/business";
+import { inquirySchema, cateringSchema, donutChoices } from "@/lib/inquiry-schema";
+import { orderSummary, cateringSummary, preparedEmail } from "@/lib/request-preparation";
+
+function useDraft(key: string, selection?: string) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [draftStatus, setDraftStatus] = useState("");
+  useEffect(() => {
+    const form = ref.current;
+    if (!form) return;
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved && typeof saved === "object") {
+        for (const [name, value] of Object.entries(saved)) {
+          const field = form.elements.namedItem(name);
+          if (
+            (field instanceof HTMLInputElement ||
+              field instanceof HTMLSelectElement ||
+              field instanceof HTMLTextAreaElement) &&
+            typeof value === "string"
+          )
+            field.value = value;
+        }
+        setDraftStatus("Draft restored on this device.");
+      }
+    } catch {
+      setDraftStatus("Draft saving is unavailable on this device.");
+    }
+    const field = form.elements.namedItem("donut");
+    if (
+      selection &&
+      field instanceof HTMLSelectElement &&
+      donutChoices.some((v) => v === selection)
+    )
+      field.value = selection;
+  }, [key, selection]);
+  function save() {
+    if (!ref.current) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(new FormData(ref.current))));
+      setDraftStatus("Draft saved on this device only.");
+    } catch {
+      setDraftStatus("Draft saving is unavailable on this device.");
+    }
+  }
+  function clear() {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* Storage can be disabled in Safari. */
+    }
+    ref.current?.reset();
+    setDraftStatus("Draft cleared.");
+  }
+  return { ref, save, clear, draftStatus };
+}
+function Field({
+  name,
+  label,
+  errors,
+  children,
+  full = false,
+}: {
+  name: string;
+  label: string;
+  errors: Record<string, string>;
+  children: ReactNode;
+  full?: boolean;
+}) {
+  return (
+    <div className={`field ${full ? "form-full" : ""}`}>
+      <label htmlFor={name}>{label}</label>
+      {children}
+      {errors[name] && (
+        <span className="field-error" id={`${name}-error`}>
+          {errors[name]}
+        </span>
+      )}
+    </div>
+  );
+}
+function Prepared({ summary, event, edit }: { summary: string; event: boolean; edit: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <div className="success-panel" role="status" ref={ref} tabIndex={-1}>
+      <CheckCircle2 className="mb-3 size-6 text-primary" aria-hidden="true" />
+      <h3>{event ? "Inquiry prepared" : "Order request prepared"}</h3>
+      <p className="mt-3 font-semibold">
+        {event
+          ? "Nothing has been sent or booked."
+          : "This request has NOT been sent, accepted, paid for or confirmed."}
+      </p>
+      <p>
+        Contact Donut Ace directly. Availability, pricing and arrangements require direct
+        confirmation.
+      </p>
+      <pre className="request-summary">{summary}</pre>
+      <div className="contact-actions">
+        <Button asChild variant="bakery">
+          <a
+            href={preparedEmail(event ? "Catering & Events inquiry" : "Order request", summary)}
+            target="_top"
+          >
+            <Mail />
+            Email {event ? "inquiry" : "request"}
+          </a>
+        </Button>
+        <Button asChild variant="bakeryOutline">
+          <a href={business.phoneUrl} target="_top">
+            <Phone />
+            Call
+          </a>
+        </Button>
+        <Button variant="ghost" onClick={edit}>
+          Edit {event ? "inquiry" : "request"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+export function RequestForm({ event = false, selection }: { event?: boolean; selection?: string }) {
+  const draft = useDraft(event ? "donut-ace-event-draft" : "donut-ace-order-draft", selection);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [summary, setSummary] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const prefix = event ? "event_" : "";
+  // DOM IDs are unique between the two forms; names remain schema keys.
+  const input = (name: string) => ({
+    id: prefix + name,
+    name,
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${prefix}${name}-error` : undefined,
+  });
+  const field = (name: string, label: string, child: ReactNode, full = false) => (
+    <Field
+      name={prefix + name}
+      label={label}
+      errors={Object.fromEntries(
+        Object.entries(errors).map(([key, value]) => [prefix + key, value]),
+      )}
+      full={full}
+    >
+      {child}
+    </Field>
+  );
+  function prepare(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setPreparing(true);
+    const raw = Object.fromEntries(new FormData(e.currentTarget));
+    const result = event ? cateringSchema.safeParse(raw) : inquirySchema.safeParse(raw);
+    if (!result.success) {
+      const next: Record<string, string> = {};
+      for (const issue of result.error.issues) next[String(issue.path[0])] = issue.message;
+      setErrors(next);
+      setPreparing(false);
+      const first = Object.keys(next)[0];
+      if (first) {
+        const control = e.currentTarget.elements.namedItem(first);
+        if (control instanceof HTMLElement) control.focus();
+      }
+      return;
+    }
+    setErrors({});
+    draft.save();
+    if (event) setSummary(cateringSummary(cateringSchema.parse(raw)));
+    else setSummary(orderSummary(inquirySchema.parse(raw)));
+    setPreparing(false);
+  }
+  function step(delta: number) {
+    const control = draft.ref.current?.elements.namedItem("quantity");
+    if (!(control instanceof HTMLInputElement)) return;
+    const current = Number(control.value);
+    control.value = String(
+      Math.max(1, Math.min(999, (Number.isFinite(current) ? current : 1) + delta)),
+    );
+    draft.save();
+  }
+  return (
+    <div className="order-form" id={event ? "catering" : "order"}>
+      <h2>{event ? "Catering & Events" : "Request an order"}</h2>
+      <p className="section-subtitle">
+        {event
+          ? "Tell Donut Ace about your event. Dates, quantities and arrangements must be confirmed directly."
+          : "Ask about flavours, specials or a box order. Prices and availability must be confirmed directly."}
+      </p>
+      {summary && <Prepared summary={summary} event={event} edit={() => setSummary("")} />}
+      <form ref={draft.ref} onSubmit={prepare} onChange={draft.save} noValidate hidden={!!summary}>
+        {Object.keys(errors).length > 0 && (
+          <div className="form-error-summary" role="alert">
+            <AlertCircle aria-hidden="true" />
+            <span>
+              Please fix{" "}
+              {Object.keys(errors).length === 1
+                ? "1 field"
+                : `${Object.keys(errors).length} fields`}{" "}
+              below before preparing your {event ? "inquiry" : "request"}.
+            </span>
+          </div>
+        )}
+        <div className="form-grid">
+          {field(
+            "customer_name",
+            "Your name *",
+            <input {...input("customer_name")} autoComplete="name" maxLength={100} required />,
+          )}
+          {field(
+            "phone",
+            event ? "Phone (or email below)" : "Phone number *",
+            <input
+              {...input("phone")}
+              type="tel"
+              autoComplete="tel"
+              maxLength={30}
+              required={!event}
+            />,
+          )}
+          {event ? (
+            <>
+              {field(
+                "email",
+                "Email (or phone above)",
+                <input {...input("email")} type="email" autoComplete="email" maxLength={254} />,
+              )}
+              {field(
+                "event_date",
+                "Event date *",
+                <input {...input("event_date")} type="date" required />,
+              )}
+              {field(
+                "event_type",
+                "Event type *",
+                <input {...input("event_type")} maxLength={100} required />,
+              )}
+              {field(
+                "estimate",
+                "Estimated guests / quantity *",
+                <input {...input("estimate")} maxLength={100} required />,
+              )}
+            </>
+          ) : (
+            <>
+              {field(
+                "donut",
+                "Item selection *",
+                <select
+                  {...input("donut")}
+                  defaultValue={
+                    selection && donutChoices.some((v) => v === selection) ? selection : ""
+                  }
+                  required
+                >
+                  <option value="" disabled>
+                    Choose an item
+                  </option>
+                  {donutChoices.map((choice) => (
+                    <option key={choice}>{choice}</option>
+                  ))}
+                </select>,
+              )}
+              {field(
+                "quantity",
+                "Quantity requested *",
+                <div className="quantity-control">
+                  <Button
+                    type="button"
+                    variant="bakeryOutline"
+                    size="icon"
+                    aria-label="Decrease quantity"
+                    title="Decrease quantity"
+                    onClick={() => step(-1)}
+                  >
+                    <Minus />
+                  </Button>
+                  <input
+                    {...input("quantity")}
+                    type="number"
+                    min={1}
+                    max={999}
+                    step={1}
+                    defaultValue={6}
+                    required
+                  />
+                  <Button
+                    type="button"
+                    variant="bakeryOutline"
+                    size="icon"
+                    aria-label="Increase quantity"
+                    title="Increase quantity"
+                    onClick={() => step(1)}
+                  >
+                    <Plus />
+                  </Button>
+                </div>,
+              )}
+              <input type="hidden" name="website" value="" />
+            </>
+          )}
+          {field(
+            "instructions",
+            event ? "Notes (optional)" : "Special instructions (optional)",
+            <textarea
+              {...input("instructions")}
+              rows={4}
+              maxLength={1000}
+              placeholder="Preferred date, allergies, or anything else to discuss…"
+            />,
+            true,
+          )}
+          <div className="form-full">
+            <p className="section-subtitle" aria-live="polite">
+              {draft.draftStatus}
+            </p>
+            <p className="mb-5 text-xs leading-6 text-muted-foreground">
+              Nothing is sent by this website. Your draft stays on this device. Confirm ingredients
+              and allergy suitability with Donut Ace before ordering.
+            </p>
+            <div className="contact-actions">
+              <Button
+                variant="bakery"
+                size="lg"
+                type="submit"
+                disabled={preparing}
+                aria-busy={preparing}
+              >
+                {preparing ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <ShoppingBag />
+                )}
+                {preparing ? "Preparing…" : event ? "Prepare inquiry" : "Prepare order request"}
+              </Button>
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={() => {
+                  draft.clear();
+                  setErrors({});
+                }}
+              >
+                Clear draft
+              </Button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
