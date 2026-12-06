@@ -1,1 +1,70 @@
-{"text":"import { createFileRoute } from \"@tanstack/react-router\";\nimport { useState } from \"react\";\nimport { Dialog, DialogContent, DialogTitle } from \"@/components/ui/dialog\";\nimport { Button } from \"@/components/ui/button\";\nimport { PageIntro, SweetCTA } from \"@/components/bakery\";\nimport { conceptPhotos, pageHead } from \"@/lib/bakery\";\nexport const Route = createFileRoute(\"/gallery\")({\n  head: () =>\n    pageHead(\n      \"Gallery — website concept imagery\",\n      \"Explore clearly labelled generated concept images for the Donut Ace website prototype. These are not photographs of the actual shop or products.\",\n    ),\n  component: Gallery,\n});\nfunction Gallery() {\n  const [selected, setSelected] = useState<(typeof conceptPhotos)[number] | null>(null);\n  return (\n    <main id=\"main\" tabIndex={-1}>\n      <PageIntro\n        eyebrow=\"Website concept imagery\"\n        title=\"A little eye candy.\"\n        description=\"These generated concept images are not photographs of the actual Donut Ace shop or products. Original business photos have not been supplied.\"\n      />\n      <section className=\"section\">\n        <div className=\"container-bakery gallery-grid\">\n          {conceptPhotos.map((item) => (\n            <figure key={item.name}>\n              <Button\n                variant=\"ghost\"\n                className=\"gallery-item\"\n                aria-label={`View ${item.name} concept image`}\n                onClick={() => setSelected(item)}\n              >\n                <img\n                  src={item.image}\n                  alt={`Concept image — ${item.name}`}\n                  loading=\"lazy\"\n                  width=\"512\"\n                  height=\"512\"\n                />\n              </Button>\n              <figcaption className=\"image-notice\">Concept image</figcaption>\n            </figure>\n          ))}\n        </div>\n      </section>\n      <Dialog\n        open={selected !== null}\n        onOpenChange={(open) => {\n          if (!open) setSelected(null);\n        }}\n      >\n        <DialogContent className=\"max-w-2xl\">\n          <DialogTitle>{selected?.name} · Concept image</DialogTitle>\n          {selected && (\n            <img\n              src={selected.image}\n              alt={`Concept image — ${selected.name}`}\n              className=\"max-h-[70vh] w-full object-contain\"\n            />\n          )}\n          <p className=\"section-subtitle\">\n            Website concept imagery, not an actual Donut Ace product photo.\n          </p>\n        </DialogContent>\n      </Dialog>\n      <SweetCTA />\n    </main>\n  );\n}"}
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { PageIntro, SweetCTA } from "@/components/bakery";
+import { conceptPhotos, pageHead } from "@/lib/bakery";
+export const Route = createFileRoute("/gallery")({
+  head: () =>
+    pageHead(
+      "Gallery — website concept imagery",
+      "Explore clearly labelled generated concept images for the Donut Ace website prototype. These are not photographs of the actual shop or products.",
+    ),
+  component: Gallery,
+});
+function Gallery() {
+  const [selected, setSelected] = useState<(typeof conceptPhotos)[number] | null>(null);
+  return (
+    <main id="main" tabIndex={-1}>
+      <PageIntro
+        eyebrow="Website concept imagery"
+        title="A little eye candy."
+        description="These generated concept images are not photographs of the actual Donut Ace shop or products. Original business photos have not been supplied."
+      />
+      <section className="section">
+        <div className="container-bakery gallery-grid">
+          {conceptPhotos.map((item) => (
+            <figure key={item.name}>
+              <Button
+                variant="ghost"
+                className="gallery-item"
+                aria-label={`View ${item.name} concept image`}
+                onClick={() => setSelected(item)}
+              >
+                <img
+                  src={item.image}
+                  alt={`Concept image — ${item.name}`}
+                  loading="lazy"
+                  width="512"
+                  height="512"
+                />
+              </Button>
+              <figcaption className="image-notice">Concept image</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <Dialog
+        open={selected !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogTitle>{selected?.name} · Concept image</DialogTitle>
+          {selected && (
+            <img
+              src={selected.image}
+              alt={`Concept image — ${selected.name}`}
+              className="max-h-[70vh] w-full object-contain"
+            />
+          )}
+          <p className="section-subtitle">
+            Website concept imagery, not an actual Donut Ace product photo.
+          </p>
+        </DialogContent>
+      </Dialog>
+      <SweetCTA />
+    </main>
+  );
+}

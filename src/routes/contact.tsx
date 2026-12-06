@@ -1,1 +1,84 @@
-{"text":"import { createFileRoute } from \"@tanstack/react-router\";\nimport { z } from \"zod\";\nimport { PageIntro, ContactActions } from \"@/components/bakery\";\nimport { RequestForm } from \"@/components/request-forms\";\nimport { pageHead } from \"@/lib/bakery\";\nimport { business } from \"@/lib/business\";\nexport const Route = createFileRoute(\"/contact\")({\n  validateSearch: z.object({ donut: z.string().max(100).optional().catch(undefined) }),\n  head: () =>\n    pageHead(\n      \"Contact & order requests\",\n      \"Call or email Donut Ace on Redcliffe Street, St. John’s. Prepare an unsent order request or Catering & Events inquiry for direct confirmation.\",\n    ),\n  component: Contact,\n});\nfunction Contact() {\n  const { donut } = Route.useSearch();\n  return (\n    <main id=\"main\" tabIndex={-1}>\n      <PageIntro\n        eyebrow=\"Donut Ace · Get in touch\"\n        title=\"We’d love to hear from you.\"\n        description=\"Call or email us about flavours, orders and events. All arrangements require direct confirmation.\"\n      />\n      <section className=\"section\">\n        <div className=\"container-bakery contact-grid\">\n          <aside className=\"contact-details\">\n            <h2>Say hello.</h2>\n            <ContactActions directions />\n            <div className=\"contact-detail\">\n              <div>\n                <strong>Phone</strong>\n                <p>\n                  <a href={business.phoneUrl} target=\"_top\">\n                    {business.phone}\n                  </a>\n                </p>\n              </div>\n            </div>\n            <div className=\"contact-detail\">\n              <div>\n                <strong>Email</strong>\n                <p>\n                  <a href={business.emailUrl} target=\"_top\">\n                    {business.email}\n                  </a>\n                </p>\n              </div>\n            </div>\n            <div className=\"contact-detail\">\n              <div>\n                <strong>Find us</strong>\n                <p>{business.address}</p>\n              </div>\n            </div>\n            <div className=\"contact-detail\">\n              <div>\n                <strong>Publicly listed hours</strong>\n                <p>{business.hours}</p>\n                <p>{business.holidayNotice}</p>\n              </div>\n            </div>\n            <div className=\"contact-detail\">\n              <div>\n                <strong>Instagram</strong>\n                <p>\n                  <a href={business.instagramUrl} target=\"_blank\" rel=\"noopener noreferrer\">\n                    {business.instagramHandle}\n                  </a>\n                </p>\n              </div>\n            </div>\n          </aside>\n          <RequestForm {...(donut ? { selection: donut } : {})} />\n        </div>\n      </section>\n      <section className=\"section catering-section\">\n        <div className=\"container-bakery catering-width\">\n          <RequestForm event />\n        </div>\n      </section>\n    </main>\n  );\n}"}
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { PageIntro, ContactActions } from "@/components/bakery";
+import { RequestForm } from "@/components/request-forms";
+import { pageHead } from "@/lib/bakery";
+import { business } from "@/lib/business";
+export const Route = createFileRoute("/contact")({
+  validateSearch: z.object({ donut: z.string().max(100).optional().catch(undefined) }),
+  head: () =>
+    pageHead(
+      "Contact & order requests",
+      "Call or email Donut Ace on Redcliffe Street, St. John’s. Prepare an unsent order request or Catering & Events inquiry for direct confirmation.",
+    ),
+  component: Contact,
+});
+function Contact() {
+  const { donut } = Route.useSearch();
+  return (
+    <main id="main" tabIndex={-1}>
+      <PageIntro
+        eyebrow="Donut Ace · Get in touch"
+        title="We’d love to hear from you."
+        description="Call or email us about flavours, orders and events. All arrangements require direct confirmation."
+      />
+      <section className="section">
+        <div className="container-bakery contact-grid">
+          <aside className="contact-details">
+            <h2>Say hello.</h2>
+            <ContactActions directions />
+            <div className="contact-detail">
+              <div>
+                <strong>Phone</strong>
+                <p>
+                  <a href={business.phoneUrl} target="_top">
+                    {business.phone}
+                  </a>
+                </p>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <div>
+                <strong>Email</strong>
+                <p>
+                  <a href={business.emailUrl} target="_top">
+                    {business.email}
+                  </a>
+                </p>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <div>
+                <strong>Find us</strong>
+                <p>{business.address}</p>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <div>
+                <strong>Publicly listed hours</strong>
+                <p>{business.hours}</p>
+                <p>{business.holidayNotice}</p>
+              </div>
+            </div>
+            <div className="contact-detail">
+              <div>
+                <strong>Instagram</strong>
+                <p>
+                  <a href={business.instagramUrl} target="_blank" rel="noopener noreferrer">
+                    {business.instagramHandle}
+                  </a>
+                </p>
+              </div>
+            </div>
+          </aside>
+          <RequestForm {...(donut ? { selection: donut } : {})} />
+        </div>
+      </section>
+      <section className="section catering-section">
+        <div className="container-bakery catering-width">
+          <RequestForm event />
+        </div>
+      </section>
+    </main>
+  );
+}
