@@ -1,0 +1,1 @@
+{"text":"{\n  \"version\": \"7\",\n  \"dialect\": \"postgresql\",\n  \"entries\": [\n    {\n      \"idx\": 0,\n      \"version\": \"7\",\n      \"when\": 1796535025874,\n      \"tag\": \"0000_create_order_inquiries\",\n      \"breakpoints\": true\n    }\n  ]\n}"}
