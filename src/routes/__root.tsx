@@ -1,1 +1,146 @@
-{"text":"import { QueryClient, QueryClientProvider } from \"@tanstack/react-query\";\nimport {\n  Outlet,\n  Link,\n  createRootRouteWithContext,\n  useRouter,\n  HeadContent,\n  Scripts,\n  type ErrorComponentProps,\n} from \"@tanstack/react-router\";\nimport { useEffect, type ReactNode } from \"react\";\n\nimport appCss from \"../styles.css?url\";\nimport { Header, Footer, MobileActions, ScrollReveal } from \"@/components/bakery\";\nimport { reportLovableError } from \"../lib/lovable-error-reporting\";\n\nfunction NotFoundComponent() {\n  return (\n    <div className=\"flex min-h-screen items-center justify-center bg-background px-4\">\n      <div className=\"max-w-md text-center\">\n        <h1 className=\"text-7xl font-bold text-foreground\">404</h1>\n        <h2 className=\"mt-4 text-xl font-semibold text-foreground\">Page not found</h2>\n        <p className=\"mt-2 text-sm text-muted-foreground\">\n          The page you're looking for doesn't exist or has been moved.\n        </p>\n        <div className=\"mt-6\">\n          <Link\n            to=\"/\"\n            className=\"inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90\"\n          >\n            Go home\n          </Link>\n        </div>\n      </div>\n    </div>\n  );\n}\n\nfunction ErrorComponent({ error, reset }: ErrorComponentProps) {\n  console.error(error);\n  const router = useRouter();\n  useEffect(() => {\n    reportLovableError(error, { boundary: \"tanstack_root_error_component\" });\n  }, [error]);\n\n  return (\n    <div className=\"flex min-h-screen items-center justify-center bg-background px-4\">\n      <div className=\"max-w-md text-center\">\n        <h1 className=\"text-xl font-semibold tracking-tight text-foreground\">\n          This page didn't load\n        </h1>\n        <p className=\"mt-2 text-sm text-muted-foreground\">\n          Something went wrong on our end. You can try refreshing or head back home.\n        </p>\n        <div className=\"mt-6 flex flex-wrap justify-center gap-2\">\n          <button\n            onClick={() => {\n              router.invalidate();\n              reset();\n            }}\n            className=\"inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90\"\n          >\n            Try again\n          </button>\n          <a\n            href=\"/\"\n            className=\"inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent\"\n          >\n            Go home\n          </a>\n        </div>\n      </div>\n    </div>\n  );\n}\n\nexport const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({\n  head: () => ({\n    // Replace these placeholders with the app's name and description when first building the app.\n    // Each content route, / included, must still set its own head(). Never add og:image or\n    // twitter:image here: every page without its own would inherit the root's preview image.\n    meta: [\n      { charSet: \"utf-8\" },\n      { name: \"viewport\", content: \"width=device-width, initial-scale=1\" },\n      { title: \"Donut Ace | A little bite of happiness\" },\n      {\n        name: \"description\",\n        content: \"Fresh donuts, delightful flavors, and sweet moments from Donut Ace.\",\n      },\n      { name: \"author\", content: \"Donut Ace\" },\n      { property: \"og:title\", content: \"Donut Ace\" },\n      { property: \"og:description\", content: \"A little sweetness. A lot of love.\" },\n      { property: \"og:type\", content: \"website\" },\n      { name: \"twitter:card\", content: \"summary_large_image\" },\n    ],\n    links: [\n      { rel: \"preconnect\", href: \"https://fonts.googleapis.com\" },\n      { rel: \"preconnect\", href: \"https://fonts.gstatic.com\", crossOrigin: \"anonymous\" },\n      {\n        rel: \"stylesheet\",\n        href: \"https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap\",\n      },\n      {\n        rel: \"stylesheet\",\n        href: appCss,\n      },\n      { rel: \"icon\", href: \"/favicon.ico\", type: \"image/x-icon\" },\n    ],\n  }),\n  shellComponent: RootShell,\n  component: RootComponent,\n  notFoundComponent: NotFoundComponent,\n  errorComponent: ErrorComponent,\n});\n\nfunction RootShell({ children }: { children: ReactNode }) {\n  return (\n    <html lang=\"en\">\n      <head>\n        <HeadContent />\n      </head>\n      <body>\n        {children}\n        <Scripts />\n      </body>\n    </html>\n  );\n}\n\nfunction RootComponent() {\n  const { queryClient } = Route.useRouteContext();\n\n  return (\n    <QueryClientProvider client={queryClient}>\n      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}\n      <a href=\"#main\" className=\"skip-link\">\n        Skip to content\n      </a>\n      <Header />\n      <Outlet />\n      <Footer />\n      <MobileActions />\n      <ScrollReveal />\n    </QueryClientProvider>\n  );\n}"}
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+
+import appCss from "../styles.css?url";
+import { Header, Footer, MobileActions, ScrollReveal } from "@/components/bakery";
+import { reportLovableError } from "../lib/lovable-error-reporting";
+
+function NotFoundComponent() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-7xl font-bold text-foreground">404</h1>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The page you're looking for doesn't exist or has been moved.
+        </p>
+        <div className="mt-6">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Go home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  console.error(error);
+  const router = useRouter();
+  useEffect(() => {
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          This page didn't load
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Something went wrong on our end. You can try refreshing or head back home.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Try again
+          </button>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Go home
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    // Replace these placeholders with the app's name and description when first building the app.
+    // Each content route, / included, must still set its own head(). Never add og:image or
+    // twitter:image here: every page without its own would inherit the root's preview image.
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Donut Ace | A little bite of happiness" },
+      {
+        name: "description",
+        content: "Fresh donuts, delightful flavors, and sweet moments from Donut Ace.",
+      },
+      { name: "author", content: "Donut Ace" },
+      { property: "og:title", content: "Donut Ace" },
+      { property: "og:description", content: "A little sweetness. A lot of love." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap",
+      },
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+    ],
+  }),
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
+});
+
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Header />
+      <Outlet />
+      <Footer />
+      <MobileActions />
+      <ScrollReveal />
+    </QueryClientProvider>
+  );
+}
