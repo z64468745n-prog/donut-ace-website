@@ -1,1 +1,11 @@
-{"text":"{\n  \"version\": 1,\n  \"asset_id\": \"5e6ddd0f-e016-490e-8aa2-732bb23f2d88\",\n  \"project_id\": \"9e20fa70-aa1a-4a21-a234-76b0dc81e4a9\",\n  \"url\": \"/__l5e/assets-v1/5e6ddd0f-e016-490e-8aa2-732bb23f2d88/donut-cinnamon.webp\",\n  \"r2_key\": \"a/v1/9e20fa70-aa1a-4a21-a234-76b0dc81e4a9/5e6ddd0f-e016-490e-8aa2-732bb23f2d88/donut-cinnamon.webp\",\n  \"original_filename\": \"donut-cinnamon.webp\",\n  \"size\": 47624,\n  \"content_type\": \"image/webp\",\n  \"created_at\": \"2026-12-06T05:31:03Z\"\n}"}
+{
+  "version": 1,
+  "asset_id": "5e6ddd0f-e016-490e-8aa2-732bb23f2d88",
+  "project_id": "9e20fa70-aa1a-4a21-a234-76b0dc81e4a9",
+  "url": "/__l5e/assets-v1/5e6ddd0f-e016-490e-8aa2-732bb23f2d88/donut-cinnamon.webp",
+  "r2_key": "a/v1/9e20fa70-aa1a-4a21-a234-76b0dc81e4a9/5e6ddd0f-e016-490e-8aa2-732bb23f2d88/donut-cinnamon.webp",
+  "original_filename": "donut-cinnamon.webp",
+  "size": 47624,
+  "content_type": "image/webp",
+  "created_at": "2026-12-06T05:31:03Z"
+}
