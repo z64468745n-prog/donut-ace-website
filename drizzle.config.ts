@@ -1,1 +1,10 @@
-{"text":"import { defineConfig } from \"drizzle-kit\";\n\nexport default defineConfig({\n  dialect: \"postgresql\",\n  schema: \"./drizzle/schema.ts\",\n  out: \"./drizzle/migrations\",\n  dbCredentials: {\n    url: process.env[\"LOVABLE_DB_MIGRATION_URL\"] ?? \"\",\n  },\n});"}
+import { defineConfig } from "drizzle-kit";
+
+export default defineConfig({
+  dialect: "postgresql",
+  schema: "./drizzle/schema.ts",
+  out: "./drizzle/migrations",
+  dbCredentials: {
+    url: process.env["LOVABLE_DB_MIGRATION_URL"] ?? "",
+  },
+});
