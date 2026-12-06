@@ -1,1 +1,26 @@
-{"text":"import { defineTool } from \"@lovable.dev/mcp-js\";\nimport { business } from \"../../business\";\n\nexport default defineTool({\n  name: \"get_business_info\",\n  title: \"Get Donut Ace shop info\",\n  description: \"Return Donut Ace's address, opening hours, phone, email and Instagram.\",\n  inputSchema: {},\n  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },\n  handler: () => {\n    const info = {\n      name: business.name,\n      address: business.address,\n      hours: business.hours,\n      holidayNotice: business.holidayNotice,\n      phone: business.phone,\n      email: business.email,\n      instagram: business.instagramUrl,\n      directions: business.directionsUrl,\n    };\n    return {\n      content: [{ type: \"text\", text: JSON.stringify(info, null, 2) }],\n      structuredContent: { business: info },\n    };\n  },\n});"}
+import { defineTool } from "@lovable.dev/mcp-js";
+import { business } from "../../business";
+
+export default defineTool({
+  name: "get_business_info",
+  title: "Get Donut Ace shop info",
+  description: "Return Donut Ace's address, opening hours, phone, email and Instagram.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: () => {
+    const info = {
+      name: business.name,
+      address: business.address,
+      hours: business.hours,
+      holidayNotice: business.holidayNotice,
+      phone: business.phone,
+      email: business.email,
+      instagram: business.instagramUrl,
+      directions: business.directionsUrl,
+    };
+    return {
+      content: [{ type: "text", text: JSON.stringify(info, null, 2) }],
+      structuredContent: { business: info },
+    };
+  },
+});

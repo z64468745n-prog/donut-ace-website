@@ -1,1 +1,17 @@
-{"text":"import { defineTool } from \"@lovable.dev/mcp-js\";\nimport { products } from \"../../bakery\";\n\nexport default defineTool({\n  name: \"list_flavours\",\n  title: \"List donut flavours\",\n  description: \"List the donut flavours Donut Ace publicly mentions. Prices and availability must be confirmed with the shop.\",\n  inputSchema: {},\n  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },\n  handler: () => {\n    const flavours = products.map((p) => p.name);\n    return {\n      content: [{ type: \"text\", text: `${flavours.join(\", \")}. Prices and availability must be confirmed directly with Donut Ace.` }],\n      structuredContent: { flavours },\n    };\n  },\n});"}
+import { defineTool } from "@lovable.dev/mcp-js";
+import { products } from "../../bakery";
+
+export default defineTool({
+  name: "list_flavours",
+  title: "List donut flavours",
+  description: "List the donut flavours Donut Ace publicly mentions. Prices and availability must be confirmed with the shop.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: () => {
+    const flavours = products.map((p) => p.name);
+    return {
+      content: [{ type: "text", text: `${flavours.join(", ")}. Prices and availability must be confirmed directly with Donut Ace.` }],
+      structuredContent: { flavours },
+    };
+  },
+});
